@@ -1,0 +1,68 @@
+name: Auto-label issues from template
+
+# Reads the Discipline and Priority values selected in the issue form
+# and applies the matching GitHub labels to the issue automatically.
+#
+# Requires: discipline + priority labels must exist on the repo.
+# Setup: copy this file to .github/workflows/ in any NK project repo,
+#        or reference as a reusable workflow via nk-init.mjs --github.
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+            const labels = [];
+
+            // GitHub issue forms render selected values under their field label as:
+            //   ### Field Name
+            //   (blank line)
+            //   selected value
+            const extract = (fieldName) => {
+              const re = new RegExp(`### ${fieldName}\\s+([^\\s#][^\\n]*)`, 'i');
+              const match = body.match(re);
+              return match ? match[1].trim() : null;
+            };
+
+            const discipline = extract('Discipline');
+            const priority   = extract('Priority');
+
+            if (discipline) labels.push(discipline);
+            if (priority)   labels.push(priority);
+
+            if (labels.length === 0) return;
+
+            // Apply labels — create any that are missing so the action never fails
+            for (const label of labels) {
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo:  context.repo.repo,
+                  name:  label,
+                });
+              } catch {
+                // Label doesn't exist — skip rather than create (labels should be
+                // provisioned by nk-init.mjs --github or trello-to-gh-project.mjs)
+                console.log(`Label "${label}" not found on repo — skipping`);
+                labels.splice(labels.indexOf(label), 1);
+              }
+            }
+
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner:        context.repo.owner,
+                repo:         context.repo.repo,
+                issue_number: context.issue.number,
+                labels,
+              });
+              console.log(`Applied labels: ${labels.join(', ')}`);
+            }

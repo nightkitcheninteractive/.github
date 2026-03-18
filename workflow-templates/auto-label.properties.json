@@ -1,0 +1,6 @@
+{
+  "name": "NK Auto-label Issues",
+  "description": "Automatically applies Discipline and Priority labels when an issue is created from a template.",
+  "iconName": "octicon-tag",
+  "categories": ["Automation"]
+}

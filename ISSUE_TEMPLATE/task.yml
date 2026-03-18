@@ -1,0 +1,41 @@
+name: Task
+description: A technical work item with no direct user-facing output
+labels: []
+body:
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: Discipline
+      options:
+        - 010-admin
+        - 020-content
+        - 030-design
+        - 040-development
+        - 050-graphics-production
+        - 060-media-production
+        - 070-installation-config
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Priority:High
+        - Priority:Medium
+        - Priority:Low
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs to be done
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      placeholder: "- [ ] ..."
+    validations:
+      required: false

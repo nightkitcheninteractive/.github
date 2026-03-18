@@ -1,0 +1,47 @@
+name: Bug
+description: Something is broken or behaving incorrectly
+labels: []
+body:
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: Discipline
+      options:
+        - 010-admin
+        - 020-content
+        - 030-design
+        - 040-development
+        - 050-graphics-production
+        - 060-media-production
+        - 070-installation-config
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - Priority:High
+        - Priority:Medium
+        - Priority:Low
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: false
